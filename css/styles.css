@@ -1,0 +1,705 @@
+/* ============================================================================
+   MAPA MTB ARAUCO V8 FINAL - ESTILOS MEJORADOS
+   ============================================================================
+   Mejoras implementadas:
+   - Nombres de rutas más legibles y destacados
+   - Botones KMZ/GPX rediseñados y más visibles
+   - Mejor contraste y espaciado
+   - Optimización mobile
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Colores principales */
+  --color-bg: #0a0e12;
+  --color-surface: #1a1f26;
+  --color-surface-light: #242b35;
+  --color-text: #ffffff;
+  --color-text-bright: #f8f9fa;
+  --color-text-dim: #9aa0a6;
+  --color-accent: #00e5a0;
+  --color-accent-dim: #00a374;
+  
+  /* Colores disciplinas */
+  --color-xc: #0ea5e9;
+  --color-dh: #ef4444;
+  
+  /* Colores dificultad */
+  --color-verde: #22c55e;
+  --color-azul: #3b82f6;
+  --color-negro: #18181b;
+  
+  /* Espaciado */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  
+  /* Bordes */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+  
+  /* Sombras */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.5);
+  
+  /* Transiciones */
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.25s ease;
+  --transition-slow: 0.4s ease;
+}
+
+/* ============================================================================
+   RESET Y BASE
+   ============================================================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+}
+
+/* ============================================================================
+   PANEL LATERAL
+   ============================================================================ */
+
+.panel {
+  position: absolute;
+  top: var(--spacing-md);
+  left: var(--spacing-md);
+  width: 420px;
+  max-height: calc(100vh - 32px);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.panel-toggle {
+  border: none;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  padding: var(--spacing-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  transition: background var(--transition-fast);
+  font-family: 'Space Grotesk', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.panel-toggle:hover {
+  background: #2d3542;
+}
+
+.panel-toggle::before {
+  content: '☰';
+  font-size: 18px;
+  color: var(--color-accent);
+}
+
+.panel.minimized .panel-inner {
+  display: none;
+}
+
+.panel-inner {
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ============================================================================
+   HEADER DEL PANEL
+   ============================================================================ */
+
+.panel-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: var(--spacing-md);
+}
+
+.panel-header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: var(--spacing-xs);
+  background: linear-gradient(135deg, var(--color-accent) 0%, #0ea5e9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+}
+
+.panel-subtitle {
+  font-size: 13px;
+  color: var(--color-text-dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 400;
+}
+
+/* ============================================================================
+   LEYENDA
+   ============================================================================ */
+
+.panel-legend {
+  background: var(--color-surface-light);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.panel-legend h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: var(--spacing-sm);
+  color: var(--color-text-dim);
+  font-weight: 600;
+}
+
+.legend-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  font-size: 13px;
+}
+
+.legend-line {
+  width: 32px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.legend-xc {
+  background: var(--color-xc);
+  box-shadow: 0 0 8px rgba(14, 165, 233, 0.4);
+}
+
+.legend-dh {
+  background: var(--color-dh);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  flex-shrink: 0;
+  box-shadow: 0 0 8px rgba(0, 229, 160, 0.5);
+}
+
+/* ============================================================================
+   LISTA DE RUTAS
+   ============================================================================ */
+
+.rutas-list {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: var(--spacing-xs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  
+  /* Scroll personalizado */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent-dim) var(--color-surface-light);
+}
+
+.rutas-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rutas-list::-webkit-scrollbar-track {
+  background: var(--color-surface-light);
+  border-radius: var(--radius-full);
+}
+
+.rutas-list::-webkit-scrollbar-thumb {
+  background: var(--color-accent-dim);
+  border-radius: var(--radius-full);
+}
+
+.rutas-list::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+/* ============================================================================
+   TARJETAS DE RUTA - MEJORADAS
+   ============================================================================ */
+
+.ruta-card {
+  background: var(--color-surface-light);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  position: relative;
+  overflow: hidden;
+}
+
+.ruta-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--card-color, var(--color-accent)) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.ruta-card:hover {
+  border-color: rgba(0, 229, 160, 0.4);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  background: #2a3140;
+}
+
+.ruta-card:hover::before {
+  opacity: 1;
+}
+
+.ruta-card.active {
+  border-color: var(--color-accent);
+  background: rgba(0, 229, 160, 0.08);
+  box-shadow: 0 0 0 2px rgba(0, 229, 160, 0.3);
+}
+
+.ruta-card.active::before {
+  opacity: 1;
+}
+
+.ruta-card[data-type="xc"] {
+  --card-color: var(--color-xc);
+}
+
+.ruta-card[data-type="dh"] {
+  --card-color: var(--color-dh);
+}
+
+/* ============================================================================
+   HEADER DE LA TARJETA - MEJORADO
+   ============================================================================ */
+
+.ruta-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ruta-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  flex: 1;
+  letter-spacing: 0.02em;
+  color: var(--color-text-bright);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.ruta-tags {
+  display: flex;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.tag {
+  font-size: 10px;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.tag-xc {
+  background: rgba(14, 165, 233, 0.2);
+  color: #60d5ff;
+  border: 1px solid rgba(14, 165, 233, 0.4);
+}
+
+.tag-dh {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ff7b7b;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.tag-azul {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93bbff;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.tag-negro {
+  background: rgba(24, 24, 27, 0.9);
+  color: #e5e5e5;
+  border: 1px solid #52525b;
+}
+
+.tag-verde {
+  background: rgba(34, 197, 94, 0.2);
+  color: #6ee7a7;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+/* ============================================================================
+   INFO DE LA RUTA
+   ============================================================================ */
+
+.ruta-info {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+  font-size: 12px;
+}
+
+.ruta-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  color: var(--color-text-dim);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+
+.stat-value {
+  color: var(--color-text);
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+/* ============================================================================
+   BOTONES KMZ/GPX - REDISEÑADOS Y MÁS VISIBLES
+   ============================================================================ */
+
+.ruta-footer {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.btn {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-family: 'Space Grotesk', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translate(-50%, -50%);
+  transition: width 0.3s ease, height 0.3s ease;
+}
+
+.btn:active::after {
+  width: 300px;
+  height: 300px;
+}
+
+.btn-kmz {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+}
+
+.btn-kmz:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.6);
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+}
+
+.btn-gpx {
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dim) 100%);
+  color: #0a0e12;
+  box-shadow: 0 2px 8px rgba(0, 229, 160, 0.4);
+  border: 1px solid rgba(0, 229, 160, 0.5);
+  font-weight: 700;
+}
+
+.btn-gpx:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 229, 160, 0.6);
+  background: linear-gradient(135deg, var(--color-accent-dim) 0%, #008a5c 100%);
+}
+
+.btn-gpx.btn-disabled {
+  background: #374151;
+  color: #6b7280;
+  cursor: not-allowed;
+  box-shadow: none;
+  border: 1px solid #4b5563;
+}
+
+.btn-gpx.btn-disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.btn::before {
+  content: '⬇';
+  font-size: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.btn-disabled::before {
+  content: '⏳';
+}
+
+/* ============================================================================
+   BOTÓN FLOTANTE DE ENFOQUE
+   ============================================================================ */
+
+.focus-toggle {
+  position: absolute;
+  z-index: 999;
+  bottom: var(--spacing-lg);
+  right: var(--spacing-lg);
+  padding: 14px 20px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+  transition: all var(--transition-base);
+  font-family: 'Space Grotesk', sans-serif;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.focus-toggle:hover {
+  background: var(--color-surface-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg), 0 0 0 2px rgba(0, 229, 160, 0.3);
+}
+
+.focus-toggle.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+}
+
+/* ============================================================================
+   POPUPS DEL MAPA
+   ============================================================================ */
+
+.maplibregl-popup-content {
+  background: var(--color-surface) !important;
+  border-radius: var(--radius-md) !important;
+  padding: var(--spacing-md) !important;
+  box-shadow: var(--shadow-lg) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  min-width: 250px;
+}
+
+.maplibregl-popup-close-button {
+  color: var(--color-text) !important;
+  font-size: 20px !important;
+  padding: var(--spacing-xs) !important;
+  right: var(--spacing-sm) !important;
+  top: var(--spacing-sm) !important;
+}
+
+.popup-content h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: var(--spacing-xs);
+  color: var(--color-text);
+}
+
+.popup-meta {
+  font-size: 12px;
+  color: var(--color-text-dim);
+  margin-bottom: var(--spacing-md);
+}
+
+.popup-tags {
+  display: flex;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-md);
+}
+
+.popup-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+  font-size: 12px;
+}
+
+/* ============================================================================
+   RESPONSIVE - MOBILE
+   ============================================================================ */
+
+@media (max-width: 768px) {
+  .panel {
+    top: var(--spacing-sm);
+    left: var(--spacing-sm);
+    right: var(--spacing-sm);
+    width: auto;
+    max-height: calc(100vh - 16px);
+  }
+
+  .panel-inner {
+    padding: var(--spacing-md);
+  }
+
+  .rutas-list {
+    max-height: calc(100vh - 240px);
+  }
+
+  .ruta-header h3 {
+    font-size: 16px;
+  }
+
+  .btn {
+    padding: 12px 14px;
+    font-size: 11px;
+  }
+
+  .focus-toggle {
+    bottom: var(--spacing-md);
+    right: var(--spacing-md);
+    padding: 12px 18px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .panel {
+    width: 380px;
+  }
+}
+
+/* ============================================================================
+   ANIMACIONES Y EFECTOS
+   ============================================================================ */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ruta-card {
+  animation: fadeIn 0.3s ease backwards;
+}
+
+.ruta-card:nth-child(1) { animation-delay: 0.05s; }
+.ruta-card:nth-child(2) { animation-delay: 0.1s; }
+.ruta-card:nth-child(3) { animation-delay: 0.15s; }
+.ruta-card:nth-child(4) { animation-delay: 0.2s; }
+.ruta-card:nth-child(5) { animation-delay: 0.25s; }
+
+/* ============================================================================
+   UTILIDADES
+   ============================================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
